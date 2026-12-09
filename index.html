@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>月亮契合度測驗｜看看這段感情能否長久</title>
+
+  <!-- PWA 設定 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="月亮契合度" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --ink: #1E1E1E;
+      --card-fill: #FFFFFF;
+      --sub-ink: #5A5651;
+      --muted-line: rgba(30, 30, 30, 0.28);
+      --pill-bg: rgba(30, 30, 30, 0.05);
+      --shadow: 0 10px 30px rgba(30, 30, 30, 0.06);
+    }
+
+    [data-theme="night"] {
+      --bg: #182032;
+      --ink: #F2EFE9;
+      --card-fill: #222D45;
+      --sub-ink: #B8C1D6;
+      --muted-line: rgba(242, 239, 233, 0.28);
+      --pill-bg: rgba(242, 239, 233, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="earth"] {
+      --bg: #ECE7DF;
+      --ink: #2B2623;
+      --card-fill: #F8F5F0;
+      --sub-ink: #665E57;
+      --muted-line: rgba(43, 38, 35, 0.28);
+      --pill-bg: rgba(43, 38, 35, 0.06);
+      --shadow: 0 10px 30px rgba(43, 38, 35, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 12px 48px;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* 頂部極簡工具列 */
+    .toolbar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1.4px solid var(--muted-line);
+    }
+
+    .tool-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .nickname-bar {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nick-input {
+      width: 100%;
+      background: transparent;
+      border: 1.5px dashed var(--muted-line);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .nick-input::placeholder {
+      color: var(--sub-ink);
+      opacity: 0.75;
+    }
+
+    .nick-input:focus {
+      border-style: solid;
+      border-color: var(--ink);
+    }
+
+    /* 主社交圖卡容器 */
+    .main-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      border: 2.2px solid var(--ink);
+      border-radius: 26px 24px 28px 23px / 24px 27px 23px 26px;
+      padding: 26px 18px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.48;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+    }
+
+    /* 上方新月與星芒插畫 */
+    .top-doodle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0 14px;
+    }
+
+    .float-anim {
+      animation: gentleFloat 3.8s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    /* 雙欄對照區 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .compare-grid::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 50%;
+      width: 1.8px;
+      background-color: var(--ink);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+
+    .col {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .field-block {
+      width: 100%;
+      padding: 10px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+    }
+
+    .field-divider {
+      width: 84%;
+      height: 1.6px;
+      background-color: var(--ink);
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub-ink);
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 手機與電腦雙端友好日期選擇器 */
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--card-fill);
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+      max-width: 100%;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .date-picker-wrap:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(30, 30, 30, 0.12);
+    }
+
+    .date-picker-wrap:active {
+      transform: scale(0.97);
+    }
+
+    .date-display {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .date-caret {
+      font-size: 11px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .date-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+      z-index: 2;
+    }
+
+    .date-native::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .moon-sign-val {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .moon-phrase-val {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.35;
+    }
+
+    /* 交界日提醒與出生時間展開區 */
+    .cusp-notice-area {
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cusp-banner {
+      background: var(--pill-bg);
+      border: 1.4px dashed var(--ink);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .cusp-banner:hover {
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .time-drawer {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--card-fill);
+      border: 1.6px solid var(--ink);
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .time-drawer.open {
+      display: grid;
+    }
+
+    .time-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .time-selects {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .time-selects select {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.4px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 5px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* 核心分數區 */
+    .score-section {
+      text-align: center;
+      margin: 18px 0 14px;
+    }
+
+    .score-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--sub-ink);
+      margin-bottom: 2px;
+    }
+
+    .score-number {
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 2px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub-ink);
+      letter-spacing: 0.04em;
+    }
+
+    /* 膠囊主按鈕 */
+    .btn-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0 6px;
+    }
+
+    .cta-btn {
+      background: var(--card-fill);
+      color: var(--ink);
+      border: 2.2px solid var(--ink);
+      border-radius: 999px;
+      padding: 11px 42px;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      transform: scale(1.03);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 底部雙小人與新月插畫 */
+    .bottom-doodle {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .bottom-doodle svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+    }
+
+    /* 深度星盤處方籤展開卡片（CSS Grid 無高度上限平滑展開） */
+    .rx-wrapper {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.38s ease,
+                  margin-top 0.38s ease;
+    }
+
+    .rx-wrapper.expanded {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 14px;
+    }
+
+    .rx-inner {
+      overflow: hidden;
+    }
+
+    .prescription-card {
+      background: var(--card-fill);
+      border: 2.2px solid var(--ink);
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .rx-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1.6px dashed var(--muted-line);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rx-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .rx-aspect-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.4px solid var(--ink);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1.2px solid var(--muted-line);
+    }
+
+    .rx-block {
+      margin-bottom: 14px;
+    }
+
+    .rx-block-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--sub-ink);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rx-text {
+      font-size: 13.8px;
+      line-height: 1.68;
+      margin: 0;
+      text-align: justify;
+    }
+
+    /* 4 大愛情星盤指標子卡片 */
+    .astro-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: 14px 0;
+    }
+
+    .astro-subcard {
+      background: var(--bg);
+      border: 1.7px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 13px;
+    }
+
+    .subcard-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.2px dashed var(--muted-line);
+    }
+
+    .subcard-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .subcard-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-fill);
+      border: 1.3px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    .mini-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mini-box {
+      background: var(--card-fill);
+      border: 1.2px solid var(--muted-line);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .mini-who {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub-ink);
+      margin-bottom: 2px;
+    }
+
+    .mini-sign {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .mini-trait {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub-ink);
+      margin-top: 2px;
+    }
+
+    .subcard-desc {
+      font-size: 13.2px;
+      line-height: 1.62;
+      margin: 0;
+      text-align: justify;
+    }
+
+    .subcard-note {
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--pill-bg);
+      font-size: 12.4px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .rx-tip-box {
+      background: var(--bg);
+      border: 1.8px solid var(--ink);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.58;
+      font-weight: 600;
+    }
+
+    .save-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .save-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ink);
+      color: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .save-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .save-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 360px) {
+      .card-title { font-size: 18px; }
+      .date-display { font-size: 12.5px; }
+      .moon-sign-val { font-size: 15px; }
+      .moon-phrase-val { font-size: 13.5px; }
+      .score-number { font-size: 54px; }
+      .prescription-card { padding: 16px 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部極簡工具列 -->
+  <div class="toolbar">
+    <div class="tool-group" aria-label="對方稱謂切換">
+      <button type="button" class="tool-btn active" data-pronoun="他">他</button>
+      <button type="button" class="tool-btn" data-pronoun="她">她</button>
+      <button type="button" class="tool-btn" data-pronoun="對方">對方</button>
+    </div>
+    <div class="tool-group" aria-label="圖卡底色切換">
+      <button type="button" class="tool-btn active" data-theme-btn="cream">手繪米白</button>
+      <button type="button" class="tool-btn" data-theme-btn="night">靜謐夜藍</button>
+      <button type="button" class="tool-btn" data-theme-btn="earth">溫潤大地灰</button>
+    </div>
+  </div>
+
+  <!-- 雙方小名（選填） -->
+  <div class="nickname-bar">
+    <input type="text" id="nick1" class="nick-input" maxlength="8" placeholder="輸入你的小名（選填）" />
+    <input type="text" id="nick2" class="nick-input" maxlength="8" placeholder="輸入對方小名（選填）" />
+  </div>
+
+  <!-- 主手繪社交圖卡 -->
+  <main class="main-card" id="main-card">
+    <h1 class="card-title">輸入兩人的生日，<br>看看這段感情能否長久。</h1>
+
+    <!-- 上方新月與兩顆四角星芒 -->
+    <div class="top-doodle">
+      <svg class="float-anim" width="96" height="58" viewBox="0 0 96 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M46 10C33 11 24 22 26 35C28 47 40 53 53 49C42 46 36 37 38 26C40 18 43 13 46 10Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 14C64 19.5 66.5 22 72 22C66.5 22 64 24.5 64 30C64 24.5 61.5 22 56 22C61.5 22 64 19.5 64 14Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M73 33C73 36.2 74.6 37.8 77.8 37.8C74.6 37.8 73 39.4 73 42.6C73 39.4 71.4 37.8 68.2 37.8C71.4 37.8 73 36.2 73 33Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="54" cy="12" r="1.4" fill="var(--ink)"/>
+        <circle cx="20" cy="22" r="1.3" fill="var(--ink)"/>
+      </svg>
+    </div>
+
+    <!-- 雙欄對照區 -->
+    <section class="compare-grid" aria-label="雙人月亮星座對照">
+      <!-- 左欄：你 -->
+      <div class="col">
+        <div class="field-block">
+          <span class="field-label" id="label-bday-1">你的生日：</span>
+          <label class="date-picker-wrap" for="bday1">
+            <span class="date-display" id="display-bday-1">1996年3月4日</span><span class="date-caret" aria-hidden="true">▾</span>
+            <input type="date" id="bday1" class="date-native" value="1996-03-04" min="1900-01-01" max="2030-12-31" />
+          </label>
+        </div>
+        <div class="field-divider"></div>
+        <div class="field-block">
+          <span class="field-label" id="label-moon-1">你的月亮星座：</span>
+          <span class="moon-sign-val" id="moon-sign-1">月亮獅子座</span>
+        </div>
+        <div class="field-divider"></div>
+        <div class="field-block">
+          <span class="field-label" id="label-need-1">你的月亮需要：</span>
+          <span class="moon-phrase-val" id="moon-phrase-1">被偏愛與肯定</span>
+        </div>
+      </div>
+
+      <!-- 右欄：對方 -->
+      <div class="col">
+        <div class="field-block">
+          <span class="field-label" id="label-bday-2">他的生日：</span>
+          <label class="date-picker-wrap" for="bday2">
+            <span class="date-display" id="display-bday-2">1993年9月12日</span><span class="date-caret" aria-hidden="true">▾</span>
+            <input type="date" id="bday2" class="date-native" value="1993-09-12" min="1900-01-01" max="2030-12-31" />
+          </label>
+        </div>
+        <div class="field-divider"></div>
+        <div class="field-block">
+          <span class="field-label" id="label-moon-2">他的月亮星座：</span>
+          <span class="moon-sign-val" id="moon-sign-2">月亮巨蟹座</span>
+        </div>
+        <div class="field-divider"></div>
+        <div class="field-block">
+          <span class="field-label" id="label-give-2">他的月亮表現：</span>
+          <span class="moon-phrase-val" id="moon-phrase-2">無微不至照顧</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 交界日提醒彩蛋 -->
+    <div class="cusp-notice-area" id="cusp-area" style="display:none;">
+      <div class="cusp-banner" id="cusp-banner" role="button" tabindex="0">
+        ✨ 當天月亮剛好在星座交界，可點擊展開輸入出生時間更精準
+      </div>
+      <div class="time-drawer" id="time-drawer">
+        <div class="time-box">
+          <span id="time-label-1">你的出生時間</span>
+          <div class="time-selects">
+            <select id="hour1" aria-label="你的出生小時"></select>
+            <span>:</span>
+            <select id="min1" aria-label="你的出生分鐘"></select>
+          </div>
+        </div>
+        <div class="time-box">
+          <span id="time-label-2">他的出生時間</span>
+          <div class="time-selects">
+            <select id="hour2" aria-label="對方出生小時"></select>
+            <span>:</span>
+            <select id="min2" aria-label="對方出生分鐘"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心分數區 -->
+    <section class="score-section">
+      <div class="score-label">長久指數</div>
+      <div class="score-number" id="score-display">64%</div>
+      <div class="score-sub">測測你們的結果，別再猜了。</div>
+    </section>
+
+    <!-- 膠囊主按鈕 -->
+    <div class="btn-wrap">
+      <button type="button" class="cta-btn" id="calc-btn">立即測驗</button>
+    </div>
+
+    <!-- 底部雙小人與新月手繪插畫 -->
+    <div class="bottom-doodle">
+      <svg viewBox="0 0 340 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M58 24C44 26 35 38 37 52C39 65 51 72 65 68C53 64 47 54 49 42C51 33 54 27 58 24Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M104 20C104 24.5 106.2 26.7 110.7 26.7C106.2 26.7 104 28.9 104 33.4C104 28.9 101.8 26.7 97.3 26.7C101.8 26.7 104 24.5 104 20Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M276 26C276 30 278 32 282 32C278 32 276 34 276 38C276 34 274 32 270 32C274 32 276 30 276 26Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M174 14C174 16.8 175.4 18.2 178.2 18.2C175.4 18.2 174 19.6 174 22.4C174 19.6 172.6 18.2 169.8 18.2C172.6 18.2 174 16.8 174 14Z"
+              fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="80" cy="44" r="1.6" fill="var(--ink)"/>
+        <circle cx="136" cy="34" r="1.5" fill="var(--ink)"/>
+        <circle cx="248" cy="18" r="1.6" fill="var(--ink)"/>
+        <circle cx="296" cy="54" r="1.5" fill="var(--ink)"/>
+        <circle cx="28" cy="76" r="1.5" fill="var(--ink)"/>
+
+        <!-- 左邊小人：側身微笑仰望 -->
+        <g>
+          <path d="M124 124C123 107 127 96 135 95C143 94 148 106 147 124"
+                fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M138 104C144 105 148 102 150 98"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="135" cy="76" rx="16.5" ry="15.5" transform="rotate(-14 135 76)"
+                   fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2"/>
+          <circle cx="142" cy="71" r="1.7" fill="var(--ink)"/>
+          <path d="M142 78C144.5 79.5 147.2 78.2 148 76"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+
+        <!-- 右邊小人：舉起一隻手指指向天空 -->
+        <g>
+          <path d="M192 124C191 106 196 95 205 95C214 95 219 106 218 124"
+                fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M214 101C222 93 227 81 227 68"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M227 68L227 61"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M224 71C223 69 225 67 227 68"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M194 103C189 107 187 111 188 115"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="205" cy="76" r="16"
+                  fill="var(--card-fill)" stroke="var(--ink)" stroke-width="2.2"/>
+          <circle cx="200" cy="74" r="1.6" fill="var(--ink)"/>
+          <circle cx="211" cy="73" r="1.6" fill="var(--ink)"/>
+          <path d="M203 80C205 81.8 208 81.5 209.5 79.8"
+                stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+
+        <path d="M98 124C145 123 205 123 246 124"
+              stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- 可展開的「深度星盤處方籤」卡片 -->
+  <div class="rx-wrapper" id="rx-wrapper">
+    <div class="rx-inner">
+      <section class="prescription-card" id="rx-card" aria-live="polite">
+        <div class="rx-header">
+          <span class="rx-title">📜 深度星盤處方籤</span>
+          <span class="rx-aspect-badge" id="rx-aspect">雙月相位</span>
+        </div>
+        <div class="tag-row" id="rx-tags"></div>
+
+        <!-- 原有雙月亮與太陽分析 -->
+        <div class="rx-block">
+          <div class="rx-block-title"><span>🌙 雙月亮互動解析</span></div>
+          <p class="rx-text" id="rx-moon-analysis"></p>
+        </div>
+        <div class="rx-block">
+          <div class="rx-block-title"><span>☀️ 太陽星座加分彩蛋</span></div>
+          <p class="rx-text" id="rx-sun-bonus"></p>
+        </div>
+
+        <!-- 新增 4 大愛情星盤指標 -->
+        <div class="astro-grid">
+          <!-- 1. 金星星座 -->
+          <div class="astro-subcard">
+            <div class="subcard-top">
+              <span class="subcard-name">💖 金星星座｜心動開關與被愛方式</span>
+              <span class="subcard-badge" id="venus-score-badge">和諧度 85%</span>
+            </div>
+            <div class="mini-pair">
+              <div class="mini-box">
+                <div class="mini-who" id="v-who-1">你的金星</div>
+                <div class="mini-sign" id="v-sign-1">金星牡羊座</div>
+                <div class="mini-trait" id="v-trait-1">渴望：直接偏愛</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-who" id="v-who-2">他的金星</div>
+                <div class="mini-sign" id="v-sign-2">金星獅子座</div>
+                <div class="mini-trait" id="v-trait-2">寵愛：熱烈大方</div>
+              </div>
+            </div>
+            <p class="subcard-desc" id="venus-desc"></p>
+          </div>
+
+          <!-- 2. 水星星座 -->
+          <div class="astro-subcard">
+            <div class="subcard-top">
+              <span class="subcard-name">💬 水星星座｜聊天頻率與冷戰破冰</span>
+              <span class="subcard-badge" id="mercury-badge">溝通同頻</span>
+            </div>
+            <div class="mini-pair">
+              <div class="mini-box">
+                <div class="mini-who" id="me-who-1">你的水星</div>
+                <div class="mini-sign" id="me-sign-1">水星水瓶座</div>
+                <div class="mini-trait" id="me-trait-1">跳躍腦洞派</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-who" id="me-who-2">他的水星</div>
+                <div class="mini-sign" id="me-sign-2">水星天秤座</div>
+                <div class="mini-trait" id="me-trait-2">溫柔講理派</div>
+              </div>
+            </div>
+            <p class="subcard-desc" id="mercury-desc"></p>
+            <div class="subcard-note" id="mercury-icebreaker"></div>
+          </div>
+
+          <!-- 3. 火星星座（金火交叉吸引力） -->
+          <div class="astro-subcard">
+            <div class="subcard-top">
+              <span class="subcard-name">🔥 火星星座｜激情火花與地雷區</span>
+              <span class="subcard-badge" id="mars-spark-badge">來電火花 86%</span>
+            </div>
+            <div class="mini-pair">
+              <div class="mini-box">
+                <div class="mini-who" id="ma-who-1">你的火星</div>
+                <div class="mini-sign" id="ma-sign-1">火星雙魚座</div>
+                <div class="mini-trait" id="ma-trait-1">柔中帶韌型</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-who" id="ma-who-2">他的火星</div>
+                <div class="mini-sign" id="ma-sign-2">火星天秤座</div>
+                <div class="mini-trait" id="ma-trait-2">克制講理型</div>
+              </div>
+            </div>
+            <p class="subcard-desc" id="mars-desc"></p>
+            <div class="subcard-note" id="mars-minefield"></div>
+          </div>
+
+          <!-- 4. 南北交點 -->
+          <div class="astro-subcard">
+            <div class="subcard-top">
+              <span class="subcard-name">✨ 南北交點｜宿命感與靈魂課題</span>
+              <span class="subcard-badge" id="node-badge">靈魂共修</span>
+            </div>
+            <div class="mini-pair">
+              <div class="mini-box">
+                <div class="mini-who" id="no-who-1">你的交點軸</div>
+                <div class="mini-sign" id="no-sign-1">北交天秤座</div>
+                <div class="mini-trait" id="no-trait-1">南交牡羊座</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-who" id="no-who-2">他的交點軸</div>
+                <div class="mini-sign" id="no-sign-2">北交射手座</div>
+                <div class="mini-trait" id="no-trait-2">南交雙子座</div>
+              </div>
+            </div>
+            <p class="subcard-desc" id="node-desc"></p>
+          </div>
+        </div>
+
+        <div class="rx-tip-box" id="rx-daily-tip"></div>
+        <div class="save-row">
+          <button type="button" class="save-btn" id="save-card-btn">
+            <span>🖼️ 儲存結果圖卡</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 12 星座完整資料庫（月亮、太陽、金星、水星、火星、南北交點）
+    //    注意：需要替換為對方稱謂的代名詞統一寫作「他」，
+    //    系統會透過 applyPronoun() 安全替換並排除「其他」「他們」等詞彙
+    // =========================================================
+    const ZODIAC_DATA = [
+      {
+        name: "牡羊座", short: "牡羊", element: "火", modality: "開創",
+        need: "直接坦率回應", give: "熱烈直接寵愛",
+        emotionStyle: "情緒來得快去得也快，不喜歡猜心冷戰",
+        sunSpark: "坦率與行動力能點燃彼此的熱情",
+        venusNeed: "心動直接坦白", venusGive: "熱烈直球寵愛",
+        venusDesc: "在愛情裡喜歡明快真誠的心動感，最受不了曖昧試探與若即若離",
+        mercuryTag: "直球秒回派",
+        mercuryStyle: "說話直接不愛繞彎子，有什麼想法當下就會說出口",
+        icebreaker: "別冷戰過夜，直接說「我現在有點難過，但我不想跟你吵架」最有效。",
+        marsTag: "衝動快火型",
+        marsConflict: "生氣時語速變快、容易脫口說氣話，但氣消後馬上就沒事",
+        nodeTheme: "學會勇敢做自己、果斷開啟新局"
+      },
+      {
+        name: "金牛座", short: "金牛", element: "土", modality: "固定",
+        need: "穩定安靜陪伴", give: "默默守在身旁",
+        emotionStyle: "慢熱卻極度長情，習慣用日常細節確認安穩",
+        sunSpark: "踏實感能幫關係接住現實的風雨",
+        venusNeed: "踏實偏愛儀式", venusGive: "捨得花時間陪",
+        venusDesc: "把愛藏在美食、禮物與日復一日的陪伴裡，越相處越深情",
+        mercuryTag: "深思慢熱派",
+        mercuryStyle: "說話前會先在心裡反覆消化，不喜歡被逼著立刻表態",
+        icebreaker: "買一杯他平時愛喝的飲料遞過去，不急著講道理就能軟化氣氛。",
+        marsTag: "蓄力固執型",
+        marsConflict: "平時脾氣很好，但一旦踩到底線會陷入長久的沉默冷處理",
+        nodeTheme: "學會建立內在安全感與穩定價值"
+      },
+      {
+        name: "雙子座", short: "雙子", element: "風", modality: "變動",
+        need: "隨時分享日常", give: "逗你開心解悶",
+        emotionStyle: "需要透過聊天與思想交流來消化低潮",
+        sunSpark: "源源不絕的新鮮話題讓相處毫不無聊",
+        venusNeed: "有趣靈魂共鳴", venusGive: "製造新鮮驚喜",
+        venusDesc: "很容易被幽默感與聰明靈動的互動吸引，喜歡像朋友般的戀人",
+        mercuryTag: "機智話癆派",
+        mercuryStyle: "思維跳躍、話題豐富，最怕相處變得沉悶無話可說",
+        icebreaker: "傳一則好笑的迷因或分享一件生活小事開啟話題，自然就破冰了。",
+        marsTag: "辯論機鋒型",
+        marsConflict: "吵架時邏輯反應極快，容易用吐槽或反問掩飾內心的受傷",
+        nodeTheme: "學會保持好奇心、傾聽多元觀點"
+      },
+      {
+        name: "巨蟹座", short: "巨蟹", element: "水", modality: "開創",
+        need: "聽他親口說愛", give: "無微不至照顧",
+        emotionStyle: "內心細膩敏感，渴望被堅定偏愛與溫柔接住",
+        sunSpark: "柔軟的同理心讓彼此擁有家的歸屬感",
+        venusNeed: "溫柔偏愛守護", venusGive: "把你當家人疼",
+        venusDesc: "心動時會變得格外體貼黏人，希望成為對方心裡最特別的唯一",
+        mercuryTag: "感性念舊派",
+        mercuryStyle: "說話看重語氣與態度，對冰冷的字眼特別敏感",
+        icebreaker: "給一個安靜的擁抱並說「我剛剛語氣不好，我在乎你」比講理管用。",
+        marsTag: "防禦退縮型",
+        marsConflict: "受委屈時習慣先縮回殼裡生悶氣，其實是在等對方主動哄",
+        nodeTheme: "學會照顧自己與他人的真實情緒"
+      },
+      {
+        name: "獅子座", short: "獅子", element: "火", modality: "固定",
+        need: "被偏愛與肯定", give: "大方偏愛護短",
+        emotionStyle: "表面驕傲其實很怕被忽略，需要真誠的讚美",
+        sunSpark: "明朗真誠的光芒能互相照亮與鼓舞",
+        venusNeed: "高調偏愛讚美", venusGive: "霸氣護短寵溺",
+        venusDesc: "在愛情裡熱情大方，渴望被對方崇拜肯定，也願意把最好的都給你",
+        mercuryTag: "坦蕩熱情派",
+        mercuryStyle: "表達直接有感染力，希望自己的想法被認真傾聽與尊重",
+        icebreaker: "給足台階下，先肯定他的用心再溫柔說出需求，他會立刻心軟。",
+        marsTag: "自尊護短型",
+        marsConflict: "最忌諱在公開場合被否定或冷落，吵架時往往是為了維護自尊",
+        nodeTheme: "學會自信發光、真誠表達心意"
+      },
+      {
+        name: "處女座", short: "處女", element: "土", modality: "變動",
+        need: "細節裡的體貼", give: "記住所有小事",
+        emotionStyle: "習慣把擔憂藏在心裡，用替你打點一切表達愛",
+        sunSpark: "細膩周到的默契讓生活節奏格外合拍",
+        venusNeed: "細水長流用心", venusGive: "默默打理一切",
+        venusDesc: "不擅長浮誇情話，卻會把你隨口提過的小習慣牢牢記在心上",
+        mercuryTag: "細膩分析派",
+        mercuryStyle: "觀察入微、邏輯清晰，習慣把事情的前因後果梳理清楚",
+        icebreaker: "用具體溫和的語句說清誤會點，避免情緒化指責就能快速和好。",
+        marsTag: "克制碎念型",
+        marsConflict: "焦慮或生氣時容易挑細節毛病，其實只是希望事情能變好",
+        nodeTheme: "學會放下過度完美、享受當下流動"
+      },
+      {
+        name: "天秤座", short: "天秤", element: "風", modality: "開創",
+        need: "溫柔平等溝通", give: "處處為你著想",
+        emotionStyle: "討厭衝突與失衡，期待有商有量的舒服關係",
+        sunSpark: "優雅與體諒能化解多數無謂的摩擦",
+        venusNeed: "浪漫舒服節奏", venusGive: "貼心配合退讓",
+        venusDesc: "喜歡有美感、有禮貌且彼此尊重的互動，最怕壓迫感太重的關係",
+        mercuryTag: "温和協調派",
+        mercuryStyle: "說話懂得顧及對方感受，習慣換位思考尋找雙贏平衡",
+        icebreaker: "用輕鬆平靜的語氣說「我們一起找個兩個人都舒服的做法吧」。",
+        marsTag: "迴避衝突型",
+        marsConflict: "不喜歡正面大吵，但積累太多委屈時會突然變得客氣疏離",
+        nodeTheme: "學會在親密合作中建立健康界線"
+      },
+      {
+        name: "天蠍座", short: "天蠍", element: "水", modality: "固定",
+        need: "毫無保留信任", give: "深情專一守護",
+        emotionStyle: "防備心高但一旦認定便全心投入，渴望靈魂交心",
+        sunSpark: "深刻專注的連結帶來無可取代的默契",
+        venusNeed: "專一靈魂交心", venusGive: "全心全意偏愛",
+        venusDesc: "愛恨分明、極度專情，一旦心動就會把你放進未來的每一個計畫裡",
+        mercuryTag: "洞察直覺派",
+        mercuryStyle: "一眼就能看穿敷衍與謊言，喜歡有深度的真誠對話",
+        icebreaker: "坦誠說出內心真實脆弱，不敷衍、不逃避就是最好的破冰鑰匙。",
+        marsTag: "深沉隱忍型",
+        marsConflict: "生氣時表面冷靜卻把事情記得很深，最怕信任感被背叛",
+        nodeTheme: "學會深度信任與放手重生的勇氣"
+      },
+      {
+        name: "射手座", short: "射手", element: "火", modality: "變動",
+        need: "自由與一起冒險", give: "帶你看遍世界",
+        emotionStyle: "害怕被情緒勒索，需要輕鬆呼吸的信任空間",
+        sunSpark: "樂觀豁達的視野總能帶彼此走出低谷",
+        venusNeed: "快樂信任空間", venusGive: "帶你探索世界",
+        venusDesc: "喜歡陽光開朗、能一起笑著探索新事物的伴侶，越信任越離不開",
+        mercuryTag: "豁達直爽派",
+        mercuryStyle: "看大方向不拘小節，說話幽默樂觀、不喜歡翻舊帳",
+        icebreaker: "約他出去散步吹風或換個環境聊天，空間打開心情就跟著放晴。",
+        marsTag: "直率熱血型",
+        marsConflict: "被過度限制或翻舊帳時會想逃離現場，冷靜一會兒就沒事",
+        nodeTheme: "學會追尋理想視野與真誠信念"
+      },
+      {
+        name: "摩羯座", short: "摩羯", element: "土", modality: "開創",
+        need: "用行動代替言語", give: "用行動代替言語",
+        emotionStyle: "習慣自己扛下壓力，不擅長甜言蜜語卻最可靠",
+        sunSpark: "成熟穩重的規劃力為未來築起安心感",
+        venusNeed: "成熟可靠承諾", venusGive: "扛起現實責任",
+        venusDesc: "心動時雖然表現內斂，卻會默默幫你解決難題、規劃長遠未來",
+        mercuryTag: "務實精簡派",
+        mercuryStyle: "說話重視重點與承諾，不愛空口說白話，說到就會做到",
+        icebreaker: "給彼此一點冷靜時間後，用一句「謝謝你一直這麼辛苦」就能破冰。",
+        marsTag: "冷靜克制型",
+        marsConflict: "生氣時會變得異常理智沉默，需要看見實際改進才會真正釋懷",
+        nodeTheme: "學會承擔責任並溫柔接納脆弱"
+      },
+      {
+        name: "水瓶座", short: "水瓶", element: "風", modality: "固定",
+        need: "尊重彼此空間", give: "理智支持陪伴",
+        emotionStyle: "需要保有獨立自我，越不被束縛反而越靠近",
+        sunSpark: "像摯友般的理解力讓關係既自由又長久",
+        venusNeed: "懂你獨特靈魂", venusGive: "尊重支持做自己",
+        venusDesc: "不被世俗標準綁架，最欣賞能理解自己奇思妙想的靈魂伴侶",
+        mercuryTag: "理性跳維派",
+        mercuryStyle: "思考獨立客觀，喜歡聊理念與未來，討厭情緒化逼問",
+        icebreaker: "先暫停情緒輸出，像好朋友一樣平靜聊彼此的想法反而秒和好。",
+        marsTag: "冷處理抽離型",
+        marsConflict: "遇到激烈爭吵會自動啟動理性抽離模式，需要獨處降溫",
+        nodeTheme: "學會擁抱獨特自我與群體連結"
+      },
+      {
+        name: "雙魚座", short: "雙魚", element: "水", modality: "變動",
+        need: "浪漫情緒共鳴", give: "溫柔接住情緒",
+        emotionStyle: "共情力極強，渴望心靈被懂而不只是講道理",
+        sunSpark: "溫柔的浪漫直覺能讀懂彼此沒說出口的話",
+        venusNeed: "溫柔浪漫心動", venusGive: "無條件溫柔包容",
+        venusDesc: "天生自帶浪漫濾鏡，一個貼心的小舉動就能讓他心動很久",
+        mercuryTag: "溫柔共情派",
+        mercuryStyle: "善於察言觀色，能聽懂你話語背後的委屈與真實情緒",
+        icebreaker: "傳一則溫暖的小訊息撒個嬌或示弱，他的心立刻就會融化。",
+        marsTag: "感性委屈型",
+        marsConflict: "生氣時往往是累積了太多說不出口的委屈，怕冷漠勝過怕吵架",
+        nodeTheme: "學會相信直覺並保持溫柔界線"
+      }
+    ];
+
+    // =========================================================
+    // 2. NASA JPL J2000.0 行星軌道根數（水星、金星、地球、火星）
+    // =========================================================
+    const PLANET_ELEMENTS = {
+      mercury: [
+        0.38709927,  0.00000037,
+        0.20563593,  0.00001906,
+        7.00497902, -0.00594749,
+        252.25032350, 149472.67411175,
+        77.45779628, 0.16047689,
+        48.33076593, -0.12534081
+      ],
+      venus: [
+        0.72333566,  0.00000390,
+        0.00677672, -0.00004107,
+        3.39467605, -0.00078890,
+        181.97909950, 58517.81538729,
+        131.60246718, 0.00268329,
+        76.67984255, -0.27769418
+      ],
+      earth: [
+        1.00000261,  0.00000562,
+        0.01671123, -0.00004392,
+        -0.00001531, -0.01294668,
+        100.46457166, 35999.37244981,
+        102.93768193, 0.32327364,
+        0.0, 0.0
+      ],
+      mars: [
+        1.52371034,  0.00001847,
+        0.09339410,  0.00007882,
+        1.84969142, -0.00813131,
+        -4.55343205, 19140.30268499,
+        -23.94362959, 0.44441088,
+        49.55953891, -0.29257343
+      ]
+    };
+
+    function normDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function helioEclipticXYZ(planetKey, T) {
+      const [a0, da, e0, de, I0, dI, L0, dL, p0, dp, O0, dO] = PLANET_ELEMENTS[planetKey];
+      const rad = Math.PI / 180.0;
+      const a = a0 + da * T;
+      const e = e0 + de * T;
+      const I = (I0 + dI * T) * rad;
+      const L = normDeg(L0 + dL * T);
+      const varpi = p0 + dp * T;
+      const Omega = O0 + dO * T;
+
+      const omega = (varpi - Omega) * rad;
+      const OmegaRad = Omega * rad;
+      let Mdeg = normDeg(L - varpi);
+      if (Mdeg > 180.0) Mdeg -= 360.0;
+      const M = Mdeg * rad;
+
+      // 克卜勒方程牛頓迭代求解偏近點角 E
+      let E = M + e * Math.sin(M);
+      for (let i = 0; i < 8; i++) {
+        const dE = (M - (E - e * Math.sin(E))) / (1.0 - e * Math.cos(E));
+        E += dE;
+        if (Math.abs(dE) < 1e-9) break;
+      }
+
+      const xp = a * (Math.cos(E) - e);
+      const yp = a * Math.sqrt(1.0 - e * e) * Math.sin(E);
+
+      const cosO = Math.cos(OmegaRad), sinO = Math.sin(OmegaRad);
+      const cosw = Math.cos(omega), sinw = Math.sin(omega);
+      const cosI = Math.cos(I), sinI = Math.sin(I);
+
+      const x = (cosw * cosO - sinw * sinO * cosI) * xp + (-sinw * cosO - cosw * sinO * cosI) * yp;
+      const y = (cosw * sinO + sinw * cosO * cosI) * xp + (-sinw * sinO + cosw * cosO * cosI) * yp;
+      const z = (sinw * sinI) * xp + (cosw * sinI) * yp;
+      return [x, y, z];
+    }
+
+    // =========================================================
+    // 3. 完整天文星曆計算（太陽、月球、水星、金星、火星、南北交點）
+    // =========================================================
+    function calculateAstrology(dateStr, hour = 12, minute = 0) {
+      const parts = dateStr.split("-").map(Number);
+      const year = parts[0] || 1996;
+      const month = parts[1] || 3;
+      const day = parts[2] || 4;
+
+      // 台灣/東八區時間 (UTC+8) 換算世界時 UT
+      const utHour = hour + minute / 60.0 - 8.0;
+      let y = year;
+      let m = month;
+      if (m <= 2) {
+        y -= 1;
+        m += 12;
+      }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      const jd = Math.floor(365.25 * (y + 4716)) +
+                 Math.floor(30.6001 * (m + 1)) +
+                 day + utHour / 24.0 + B - 1524.5;
+
+      const T = (jd - 2451545.0) / 36525.0;
+      const T2 = T * T;
+      const T3 = T2 * T;
+      const T4 = T3 * T;
+      const rad = Math.PI / 180.0;
+
+      // 1) 太陽視黃經（Meeus Ch. 25）
+      const L0 = normDeg(280.46646 + 36000.76983 * T + 0.0003032 * T2);
+      const M_sun = normDeg(357.52911 + 35999.05029 * T - 0.0001537 * T2);
+      const C_sun =
+        (1.914602 - 0.004817 * T - 0.000014 * T2) * Math.sin(M_sun * rad) +
+        (0.019993 - 0.000101 * T) * Math.sin(2 * M_sun * rad) +
+        0.000289 * Math.sin(3 * M_sun * rad);
+      const omega = 125.04 - 1934.136 * T;
+      const sunLon = normDeg(L0 + C_sun - 0.00569 - 0.00478 * Math.sin(omega * rad));
+
+      // 2) 月球地心視黃經（Meeus Ch. 47 主要 50 項攝動級數）
+      const Lp = normDeg(218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841.0 - T4 / 65194000.0);
+      const D  = normDeg(297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868.0 - T4 / 113065000.0);
+      const M  = normDeg(357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000.0);
+      const Mp = normDeg(134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699.0 - T4 / 14712000.0);
+      const F  = normDeg(93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000.0 + T4 / 863310000.0);
+
+      const A1 = normDeg(119.75 + 131.849 * T);
+      const A2 = normDeg(53.09 + 479264.290 * T);
+      const E = 1.0 - 0.002516 * T - 0.0000074 * T2;
+
+      const terms = [
+        [0,0,1,0, 6288774], [2,0,-1,0, 1274027], [2,0,0,0, 658314], [0,0,2,0, 213618],
+        [0,1,0,0, -185116], [0,0,0,2, -114332], [2,0,-2,0, 58793], [2,-1,-1,0, 57066],
+        [2,0,1,0, 53322], [2,-1,0,0, 45758], [0,1,-1,0, -40923], [1,0,0,0, -34720],
+        [0,1,1,0, -30383], [2,0,0,-2, 15327], [0,0,1,2, -12528], [0,0,1,-2, 10980],
+        [4,0,-1,0, 10675], [0,0,3,0, 10034], [4,0,-2,0, 8548], [2,1,-1,0, -7888],
+        [2,1,0,0, -6766], [1,0,-1,0, -5163], [1,1,0,0, 4987], [2,-1,1,0, 4036],
+        [2,0,2,0, 3994], [4,0,0,0, 3861], [2,0,-3,0, 3665], [0,1,-2,0, -2689],
+        [2,0,-1,2, -2602], [2,-1,-2,0, 2390], [1,0,1,0, -2348], [2,-2,0,0, 2236],
+        [0,1,2,0, -2120], [0,2,0,0, -2069], [2,-2,-1,0, 2048], [2,0,1,-2, -1773],
+        [2,0,0,2, -1595], [4,-1,-1,0, 1215], [0,0,2,2, -1110], [3,0,-1,0, -892],
+        [2,1,1,0, -810], [4,-1,-2,0, 759], [0,2,-1,0, -713], [2,2,-1,0, -700],
+        [2,1,-2,0, 691], [2,-1,0,-2, 596], [4,0,1,0, 549], [0,0,4,0, 537],
+        [4,-1,0,0, 520], [1,0,-2,0, -487]
+      ];
+
+      let sumL = 0.0;
+      for (let i = 0; i < terms.length; i++) {
+        const [d, m, mp, f, coeff] = terms[i];
+        const arg = (d * D + m * M + mp * Mp + f * F) * rad;
+        let mult = 1.0;
+        if (Math.abs(m) === 1) mult = E;
+        else if (Math.abs(m) === 2) mult = E * E;
+        sumL += coeff * mult * Math.sin(arg);
+      }
+
+      sumL += 3958 * Math.sin(A1 * rad) + 1962 * Math.sin((Lp - F) * rad) + 318 * Math.sin(A2 * rad);
+      const nutation = -0.00478 * Math.sin(omega * rad);
+      const moonLon = normDeg(Lp + sumL / 1000000.0 + nutation);
+
+      // 3) 水星、金星、火星地心視黃經（含光行時間修正與歲差）
+      const [xe, ye, ze] = helioEclipticXYZ("earth", T);
+      const precession = 1.39697 * T;
+
+      function calcGeocentricLon(planetKey) {
+        let [xp, yp, zp] = helioEclipticXYZ(planetKey, T);
+        let dx = xp - xe, dy = yp - ye, dz = zp - ze;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const Tret = T - (0.0057755183 * dist) / 36525.0;
+        [xp, yp] = helioEclipticXYZ(planetKey, Tret);
+        dx = xp - xe;
+        dy = yp - ye;
+        return normDeg(Math.atan2(dy, dx) * 180.0 / Math.PI + precession);
+      }
+
+      const mercuryLon = calcGeocentricLon("mercury");
+      const venusLon = calcGeocentricLon("venus");
+      const marsLon = calcGeocentricLon("mars");
+
+      // 4) 月球平北交點與南交點（Meeus Ch. 47）
+      const northNodeLon = normDeg(125.0445479 - 1934.1362891 * T + 0.0020754 * T2 + T3 / 467441.0 - T4 / 60616000.0);
+      const southNodeLon = normDeg(northNodeLon + 180.0);
+
+      const sunSignIdx = Math.floor(sunLon / 30);
+      const moonSignIdx = Math.floor(moonLon / 30);
+      const mercurySignIdx = Math.floor(mercuryLon / 30);
+      const venusSignIdx = Math.floor(venusLon / 30);
+      const marsSignIdx = Math.floor(marsLon / 30);
+      const northNodeIdx = Math.floor(northNodeLon / 30);
+      const southNodeIdx = Math.floor(southNodeLon / 30);
+
+      const degInSign = moonLon % 30;
+      const isCusp = degInSign <= 1.5 || degInSign >= 28.5;
+
+      return {
+        sunLon, moonLon, mercuryLon, venusLon, marsLon, northNodeLon, southNodeLon,
+        sunSignIdx, moonSignIdx, mercurySignIdx, venusSignIdx, marsSignIdx, northNodeIdx, southNodeIdx,
+        sunData: ZODIAC_DATA[sunSignIdx],
+        moonData: ZODIAC_DATA[moonSignIdx],
+        mercuryData: ZODIAC_DATA[mercurySignIdx],
+        venusData: ZODIAC_DATA[venusSignIdx],
+        marsData: ZODIAC_DATA[marsSignIdx],
+        northNodeData: ZODIAC_DATA[northNodeIdx],
+        southNodeData: ZODIAC_DATA[southNodeIdx],
+        degInSign,
+        isCusp
+      };
+    }
+
+    // =========================================================
+    // 4. 確定性星盤契合度演算法（月亮核心 + 4 大愛情指標）
+    // =========================================================
+    function signDistance(idxA, idxB) {
+      return Math.min((idxA - idxB + 12) % 12, (idxB - idxA + 12) % 12);
+    }
+
+    function elementHarmony(elA, elB) {
+      if (elA === elB) return 4;
+      if ((elA === "火" && elB === "風") || (elA === "風" && elB === "火")) return 3;
+      if ((elA === "土" && elB === "水") || (elA === "水" && elB === "土")) return 4;
+      if ((elA === "火" && elB === "水") || (elA === "水" && elB === "火")) return -1;
+      return 0;
+    }
+
+    function computeCompatibility(astro1, astro2) {
+      const p = state.pronoun;
+      const m1 = astro1.moonSignIdx;
+      const m2 = astro2.moonSignIdx;
+      const s1 = astro1.sunSignIdx;
+      const s2 = astro2.sunSignIdx;
+
+      // --- A. 核心雙月亮長久指數（52% ~ 96%） ---
+      const moonDiff = signDistance(m1, m2);
+      const aspectMap = {
+        0: { name: "合相（0° 同頻共振）", base: 84, tag: "#同頻共振的靈魂拍檔" },
+        4: { name: "三分相（120° 和諧流動）", base: 88, tag: "#自然而然的默契流動" },
+        2: { name: "六分相（60° 溫柔互助）", base: 80, tag: "#互相接住的溫柔陪伴" },
+        6: { name: "對分相（180° 鏡像互補）", base: 73, tag: "#互補圓滿的鏡像吸引" },
+        3: { name: "四分相（90° 磨合成長）", base: 65, tag: "#在磨合中學會更懂愛" },
+        1: { name: "鄰座（30° 細膩調頻）", base: 61, tag: "#外冷內熱的互補練習" },
+        5: { name: "梅花相（150° 驚喜轉折）", base: 63, tag: "#意想不到的溫柔反差" }
+      };
+      const aspectInfo = aspectMap[moonDiff];
+
+      const e1 = astro1.moonData.element;
+      const e2 = astro2.moonData.element;
+      const elementBonus = elementHarmony(e1, e2);
+      let elementTag = "#理性與感性的雙向奔赴";
+      if (e1 === e2) elementTag = `#${e1}象月亮的安心共鳴`;
+      else if ((e1 === "火" && e2 === "風") || (e1 === "風" && e2 === "火")) elementTag = "#風助火勢的輕盈火花";
+      else if ((e1 === "土" && e2 === "水") || (e1 === "水" && e2 === "土")) elementTag = "#水土交融的踏實守護";
+      else if ((e1 === "火" && e2 === "水") || (e1 === "水" && e2 === "火")) elementTag = "#一熱一柔的節奏調頻";
+
+      const sunDiff = signDistance(s1, s2);
+      let sunBonus = 1;
+      let sunReason = `太陽${astro1.sunData.name}遇上${astro2.sunData.name}，能在平凡日常裡帶給彼此不同視角，${astro2.sunData.sunSpark}。`;
+      if (sunDiff === 6) {
+        sunBonus = 4;
+        sunReason = `你們的太陽星座正好形成「180° 對宮互補」，${astro1.sunData.name}與${astro2.sunData.name}剛好擁有對方最欣賞的特質，${astro1.sunData.sunSpark}。`;
+      } else if (sunDiff === 4 || sunDiff === 0) {
+        sunBonus = 4;
+        sunReason = `太陽同屬${astro1.sunData.element}象星座（${astro1.sunData.name} × ${astro2.sunData.name}），價值觀與生活步調高度一致，${astro1.sunData.sunSpark}。`;
+      } else if (sunDiff === 2) {
+        sunBonus = 3;
+        sunReason = `太陽呈和諧六分相（${astro1.sunData.name} × ${astro2.sunData.name}），日常相處輕鬆自在，${astro2.sunData.sunSpark}。`;
+      } else if (sunDiff === 3) {
+        sunBonus = -2;
+        sunReason = `太陽${astro1.sunData.name}與${astro2.sunData.name}雖然處事步調不同，但只要多一分耐心傾聽，${astro1.sunData.sunSpark}。`;
+      }
+
+      const finalScore = Math.max(52, Math.min(96, aspectInfo.base + elementBonus + sunBonus));
+
+      const m1Name = astro1.moonData.name;
+      const m2Name = astro2.moonData.name;
+      const moonAnalysis =
+        `月亮${m1Name}的你，${astro1.moonData.emotionStyle}；而月亮${m2Name}的${p}，則${astro2.moonData.emotionStyle}。` +
+        `當情緒起伏時，你渴望的是「${applyPronoun(astro1.moonData.need)}」，${p}習慣用「${applyPronoun(astro2.moonData.give)}」來回應。` +
+        `看懂彼此表達安全感的不同語言，你們的溫柔就能精準抵達對方心底。`;
+
+      // --- B. 指標 1：金星星座（心動開關與被愛方式） ---
+      const v1 = astro1.venusData;
+      const v2 = astro2.venusData;
+      const vDiff = signDistance(astro1.venusSignIdx, astro2.venusSignIdx);
+      const vBaseMap = { 0: 92, 4: 94, 2: 86, 6: 82, 3: 72, 1: 70, 5: 68 };
+      const venusScore = Math.max(62, Math.min(97, vBaseMap[vDiff] + elementHarmony(v1.element, v2.element)));
+      const venusDesc =
+        `金星${v1.name}的你${v1.venusDesc}；金星${v2.name}的${p}則${v2.venusDesc}。` +
+        `當你用「${applyPronoun(v1.venusGive)}」表達喜歡，恰好能呼應${p}「${applyPronoun(v2.venusNeed)}」的心動開關，讓甜蜜感自然升溫。`;
+
+      // --- C. 指標 2：水星星座（聊天頻率與冷戰破冰） ---
+      const me1 = astro1.mercuryData;
+      const me2 = astro2.mercuryData;
+      const meDiff = signDistance(astro1.mercurySignIdx, astro2.mercurySignIdx);
+      let mercuryBadge = "默契調頻";
+      let mercuryRelation = "一快一慢剛好互補";
+      if (meDiff === 0 || meDiff === 4 || meDiff === 2) {
+        mercuryBadge = "聊天超合拍";
+        mercuryRelation = "思考頻道高度同頻，常常一個眼神就秒懂";
+      } else if (meDiff === 6) {
+        mercuryBadge = "視角互補型";
+        mercuryRelation = "看事情的角度正好相反，聊深了反而很有啟發";
+      } else if (meDiff === 3) {
+        mercuryBadge = "需要耐心翻譯";
+        mercuryRelation = "在意的重點不同，急著講道理容易各說各話";
+      }
+      const mercuryDesc =
+        `水星${me1.name}的你${me1.mercuryStyle}；水星${me2.name}的${p}則${me2.mercuryStyle}。兩人平時互動屬於「${mercuryRelation}」。`;
+      const mercuryIcebreaker = `🧊 冷戰破冰小紙條：${applyPronoun(me2.icebreaker)}`;
+
+      // --- D. 指標 3：火星星座（激情火花與金火交叉吸引力） ---
+      const ma1 = astro1.marsData;
+      const ma2 = astro2.marsData;
+      // 占星經典：你的金星 × 對方火星 + 對方金星 × 你的火星 交叉相位
+      const cross1 = signDistance(astro1.venusSignIdx, astro2.marsSignIdx);
+      const cross2 = signDistance(astro2.venusSignIdx, astro1.marsSignIdx);
+      const crossScoreMap = { 0: 46, 6: 45, 4: 43, 2: 40, 3: 36, 1: 33, 5: 32 };
+      const sparkScore = Math.max(60, Math.min(98, crossScoreMap[cross1] + crossScoreMap[cross2] + 6));
+
+      let crossHighlight = "日常相處中會慢慢累積出獨特的肢體默契與心動張力";
+      if (cross1 === 0 || cross1 === 6 || cross2 === 0 || cross2 === 6) {
+        crossHighlight = "星盤出現強烈的「金火合相／對宮磁場」，第一眼就容易產生難以忽視的荷爾蒙吸引";
+      } else if (cross1 === 4 || cross1 === 2 || cross2 === 4 || cross2 === 2) {
+        crossHighlight = "「金星 × 火星」形成和諧流動相位，曖昧推拉與互動節奏自然又撩人";
+      }
+
+      const marsDesc =
+        `火星${ma1.name}的你屬於「${ma1.marsTag}」，遇上火星${ma2.name}「${ma2.marsTag}」的${p}，${crossHighlight}。`;
+      const marsMinefield =
+        `⚡ 地雷提醒：你${ma1.marsConflict}；而${p}${ma2.marsConflict}，情緒上頭時先各自深呼吸 10 分鐘再對話。`;
+
+      // --- E. 指標 4：南北交點（宿命感與靈魂課題） ---
+      const nn1 = astro1.northNodeData;
+      const sn1 = astro1.southNodeData;
+      const nn2 = astro2.northNodeData;
+      const sn2 = astro2.southNodeData;
+
+      const nodeDirectDiff = signDistance(astro1.northNodeSignIdx, astro2.northNodeSignIdx);
+      const nodeCrossDiff = signDistance(astro1.northNodeSignIdx, astro2.southNodeSignIdx);
+
+      let nodeBadge = "#靈魂共修的溫柔緣分";
+      let nodeFlavor = "你們在彼此的生命裡扮演著「互相啟發的成長夥伴」，既能自在做自己，也能陪對方走向更成熟的方向";
+      if (nodeDirectDiff === 0) {
+        nodeBadge = "#同向奔赴的靈魂伴侶";
+        nodeFlavor = "兩人的北交點落在同一個星座，代表這輩子的靈魂成長方向高度一致，越走越有並肩同行的宿命感";
+      } else if (nodeCrossDiff <= 1) {
+        nodeBadge = "#一見如故的前世熟悉感";
+        nodeFlavor = "你們的南北交點形成強烈交會，剛認識就容易有一種「好像認識很久」的安心與親切感";
+      } else if (nodeDirectDiff === 4 || nodeDirectDiff === 2) {
+        nodeBadge = "#彼此成全的契合拍檔";
+        nodeFlavor = "兩人的靈魂課題彼此支持，你能欣賞${p}的勇敢，${p}也能接住你的溫柔";
+      }
+
+      const nodeDesc =
+        `你的靈魂課題是北交${nn1.name}（${nn1.nodeTheme}），${p}則是北交${nn2.name}（${nn2.nodeTheme}）。` +
+        `${applyPronoun(nodeFlavor)}。`;
+
+      // --- F. 今日相處小處方 ---
+      const dailyTip =
+        `💊 今日相處小處方：今晚試著放下猜測，主動給${p}一個「${applyPronoun(astro1.moonData.need)}」的明確訊號，並真誠感謝${p}「${applyPronoun(astro2.moonData.give)}」的用心。`;
+
+      return {
+        score: finalScore,
+        aspectName: aspectInfo.name,
+        tags: [aspectInfo.tag, elementTag, `#月${m1Name}×月${m2Name}`],
+        moonAnalysis,
+        sunReason,
+        venusScore,
+        venusDesc,
+        mercuryBadge,
+        mercuryDesc,
+        mercuryIcebreaker,
+        sparkScore,
+        marsDesc,
+        marsMinefield,
+        nodeBadge,
+        nodeDesc,
+        dailyTip
+      };
+    }
+
+    // =========================================================
+    // 5. 狀態管理、安全稱謂替換與年份防呆
+    // =========================================================
+    const state = {
+      pronoun: "他",
+      theme: "cream",
+      nick1: "",
+      nick2: "",
+      bday1: "1996-03-04",
+      bday2: "1993-09-12",
+      hour1: 12,
+      min1: 0,
+      hour2: 12,
+      min2: 0,
+      astro1: null,
+      astro2: null,
+      result: null
+    };
+
+    const THEMES = {
+      cream: { bg: "#FAF8F5", ink: "#1E1E1E", card: "#FFFFFF", sub: "#5A5651" },
+      night: { bg: "#182032", ink: "#F2EFE9", card: "#222D45", sub: "#B8C1D6" },
+      earth: { bg: "#ECE7DF", ink: "#2B2623", card: "#F8F5F0", sub: "#665E57" }
+    };
+
+    // Bug Fix 2：排除「其他」「他們」「他鄉」「他人」「利他」「排他」「他日」等非單數代名詞
+    function applyPronoun(text) {
+      if (!text || state.pronoun === "他") return text;
+      return text.replace(/([其利排])?他(?![們鄉人日])/g, (match, prefix) => {
+        return prefix ? match : state.pronoun;
+      });
+    }
+
+    // Bug Fix 3：驗證西元年月日格式與合理年份區間（防止鍵盤輸入半成品年份 0001 觸發重算）
+    function isValidBirthDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      if (y < 1900 || y > 2030 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+
+    function formatDateZh(dateStr) {
+      if (!dateStr) return "請選擇日期";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return `${y}年${m}月${d}日`;
+    }
+
+    function initTimeSelects() {
+      const h1 = document.getElementById("hour1");
+      const h2 = document.getElementById("hour2");
+      const m1 = document.getElementById("min1");
+      const m2 = document.getElementById("min2");
+
+      for (let h = 0; h < 24; h++) {
+        const label = String(h).padStart(2, "0") + "時";
+        h1.add(new Option(label, h, h === 12, h === 12));
+        h2.add(new Option(label, h, h === 12, h === 12));
+      }
+      for (let m = 0; m < 60; m += 5) {
+        const label = String(m).padStart(2, "0") + "分";
+        m1.add(new Option(label, m, m === 0, m === 0));
+        m2.add(new Option(label, m, m === 0, m === 0));
+      }
+    }
+
+    function updateLabels() {
+      const p = state.pronoun;
+      const n1 = state.nick1.trim();
+      const n2 = state.nick2.trim();
+
+      const youPrefix = n1 ? `${n1}的` : "你的";
+      const partnerPrefix = n2 ? `${n2}的` : `${p}的`;
+
+      document.getElementById("label-bday-1").textContent = `${youPrefix}生日：`;
+      document.getElementById("label-moon-1").textContent = `${youPrefix}月亮星座：`;
+      document.getElementById("label-need-1").textContent = `${youPrefix}月亮需要：`;
+
+      document.getElementById("label-bday-2").textContent = `${partnerPrefix}生日：`;
+      document.getElementById("label-moon-2").textContent = `${partnerPrefix}月亮星座：`;
+      document.getElementById("label-give-2").textContent = `${partnerPrefix}月亮表現：`;
+
+      document.getElementById("time-label-1").textContent = `${youPrefix}出生時間`;
+      document.getElementById("time-label-2").textContent = `${partnerPrefix}出生時間`;
+
+      // 同步更新 4 大愛情指標子卡片稱謂
+      document.getElementById("v-who-1").textContent = `${youPrefix}金星`;
+      document.getElementById("v-who-2").textContent = `${partnerPrefix}金星`;
+      document.getElementById("me-who-1").textContent = `${youPrefix}水星`;
+      document.getElementById("me-who-2").textContent = `${partnerPrefix}水星`;
+      document.getElementById("ma-who-1").textContent = `${youPrefix}火星`;
+      document.getElementById("ma-who-2").textContent = `${partnerPrefix}火星`;
+      document.getElementById("no-who-1").textContent = `${youPrefix}交點軸`;
+      document.getElementById("no-who-2").textContent = `${partnerPrefix}交點軸`;
+    }
+
+    function recalculate(animateScore = false, expandRx = false) {
+      state.astro1 = calculateAstrology(state.bday1, state.hour1, state.min1);
+      state.astro2 = calculateAstrology(state.bday2, state.hour2, state.min2);
+      state.result = computeCompatibility(state.astro1, state.astro2);
+
+      const a1 = state.astro1;
+      const a2 = state.astro2;
+      const res = state.result;
+
+      document.getElementById("display-bday-1").textContent = formatDateZh(state.bday1);
+      document.getElementById("display-bday-2").textContent = formatDateZh(state.bday2);
+
+      document.getElementById("moon-sign-1").textContent = `月亮${a1.moonData.name}`;
+      document.getElementById("moon-phrase-1").textContent = applyPronoun(a1.moonData.need);
+
+      document.getElementById("moon-sign-2").textContent = `月亮${a2.moonData.name}`;
+      document.getElementById("moon-phrase-2").textContent = applyPronoun(a2.moonData.give);
+
+      // 交界日提醒
+      const cuspArea = document.getElementById("cusp-area");
+      if (a1.isCusp || a2.isCusp) {
+        cuspArea.style.display = "flex";
+      } else {
+        cuspArea.style.display = "none";
+      }
+
+      // 分數顯示與滾動動畫
+      const scoreEl = document.getElementById("score-display");
+      const target = res.score;
+      if (animateScore) {
+        const start = Math.max(50, target - 28);
+        const duration = 620;
+        const startTime = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(start + (target - start) * eased);
+          scoreEl.textContent = `${current}%`;
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            scoreEl.textContent = `${target}%`;
+          }
+        }
+        requestAnimationFrame(step);
+      } else {
+        scoreEl.textContent = `${target}%`;
+      }
+
+      // 更新深度處方籤內容
+      document.getElementById("rx-aspect").textContent = res.aspectName;
+      document.getElementById("rx-tags").innerHTML = res.tags
+        .map(t => `<span class="tag-pill">${t}</span>`)
+        .join("");
+      document.getElementById("rx-moon-analysis").textContent = res.moonAnalysis;
+      document.getElementById("rx-sun-bonus").textContent = res.sunReason;
+
+      // 1. 金星
+      document.getElementById("venus-score-badge").textContent = `和諧度 ${res.venusScore}%`;
+      document.getElementById("v-sign-1").textContent = `金星${a1.venusData.name}`;
+      document.getElementById("v-trait-1").textContent = `渴望：${applyPronoun(a1.venusData.venusNeed)}`;
+      document.getElementById("v-sign-2").textContent = `金星${a2.venusData.name}`;
+      document.getElementById("v-trait-2").textContent = `寵愛：${applyPronoun(a2.venusData.venusGive)}`;
+      document.getElementById("venus-desc").textContent = res.venusDesc;
+
+      // 2. 水星
+      document.getElementById("mercury-badge").textContent = res.mercuryBadge;
+      document.getElementById("me-sign-1").textContent = `水星${a1.mercuryData.name}`;
+      document.getElementById("me-trait-1").textContent = a1.mercuryData.mercuryTag;
+      document.getElementById("me-sign-2").textContent = `水星${a2.mercuryData.name}`;
+      document.getElementById("me-trait-2").textContent = a2.mercuryData.mercuryTag;
+      document.getElementById("mercury-desc").textContent = res.mercuryDesc;
+      document.getElementById("mercury-icebreaker").textContent = res.mercuryIcebreaker;
+
+      // 3. 火星
+      document.getElementById("mars-spark-badge").textContent = `來電火花 ${res.sparkScore}%`;
+      document.getElementById("ma-sign-1").textContent = `火星${a1.marsData.name}`;
+      document.getElementById("ma-trait-1").textContent = a1.marsData.marsTag;
+      document.getElementById("ma-sign-2").textContent = `火星${a2.marsData.name}`;
+      document.getElementById("ma-trait-2").textContent = a2.marsData.marsTag;
+      document.getElementById("mars-desc").textContent = res.marsDesc;
+      document.getElementById("mars-minefield").textContent = res.marsMinefield;
+
+      // 4. 南北交點
+      document.getElementById("node-badge").textContent = res.nodeBadge;
+      document.getElementById("no-sign-1").textContent = `北交${a1.northNodeData.name}`;
+      document.getElementById("no-trait-1").textContent = `南交${a1.southNodeData.name}`;
+      document.getElementById("no-sign-2").textContent = `北交${a2.northNodeData.name}`;
+      document.getElementById("no-trait-2").textContent = `南交${a2.southNodeData.name}`;
+      document.getElementById("node-desc").textContent = res.nodeDesc;
+
+      document.getElementById("rx-daily-tip").textContent = res.dailyTip;
+
+      if (expandRx) {
+        const rxWrap = document.getElementById("rx-wrapper");
+        rxWrap.classList.add("expanded");
+        setTimeout(() => {
+          rxWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 200);
+      }
+    }
+
+    // =========================================================
+    // 6. 原生 Canvas 1080 × 1440 高解析分享圖卡生成
+    //    Bug Fix 1：精準調整垂直間距（避開底部小人手指）並加入 maxWidth 保護
+    // =========================================================
+    function exportShareCard() {
+      const W = 1080;
+      const H = 1440;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const pal = THEMES[state.theme] || THEMES.cream;
+      const p = state.pronoun;
+      const n1 = state.nick1.trim();
+      const n2 = state.nick2.trim();
+      const a1 = state.astro1;
+      const a2 = state.astro2;
+      const res = state.result;
+
+      // 背景底色
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 外框線
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 6;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      roundRectPath(ctx, 48, 48, W - 96, H - 96, 56);
+      ctx.stroke();
+
+      // 頂部標題
+      ctx.fillStyle = pal.ink;
+      ctx.textAlign = "center";
+      ctx.font = "800 48px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText("輸入兩人的生日，", W / 2, 138, 900);
+      ctx.fillText("看看這段感情能否長久。", W / 2, 202, 900);
+
+      // 上方新月與星芒插畫
+      drawCrescentMoon(ctx, W / 2 - 42, 274, 54, pal.card, pal.ink, 5.2);
+      drawFourPointStar(ctx, W / 2 + 52, 255, 20, 24, pal.card, pal.ink, 4.8);
+      drawFourPointStar(ctx, W / 2 + 80, 300, 12, 15, pal.card, pal.ink, 4.2);
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath(); ctx.arc(W / 2 + 22, 234, 4, 0, Math.PI * 2); ctx.fill();
+
+      // 雙欄對照區（y: 342 ~ 732，每列高度 130px）
+      const gridTop = 342;
+      const gridBottom = 732;
+      const midX = W / 2;
+      const leftX = 294;
+      const rightX = 786;
+      const colMaxW = 408;
+
+      // 中央垂直線
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(midX, gridTop + 10);
+      ctx.lineTo(midX, gridBottom - 10);
+      ctx.stroke();
+
+      // 左右水平分隔線
+      const rowH = (gridBottom - gridTop) / 3;
+      for (let r = 1; r <= 2; r++) {
+        const y = gridTop + rowH * r;
+        ctx.beginPath();
+        ctx.moveTo(108, y);
+        ctx.lineTo(midX - 34, y);
+        ctx.moveTo(midX + 34, y);
+        ctx.lineTo(W - 108, y);
+        ctx.stroke();
+      }
+
+      // 填入雙欄文字（含 maxWidth 防超界）
+      const l1 = n1 ? `${n1}的生日：` : "你的生日：";
+      const l2 = n1 ? `${n1}的月亮星座：` : "你的月亮星座：";
+      const l3 = n1 ? `${n1}的月亮需要：` : "你的月亮需要：";
+
+      const r1 = n2 ? `${n2}的生日：` : `${p}的生日：`;
+      const r2 = n2 ? `${n2}的月亮星座：` : `${p}的月亮星座：`;
+      const r3 = n2 ? `${n2}的月亮表現：` : `${p}的月亮表現：`;
+
+      drawCell(ctx, leftX, gridTop + rowH * 0.5, l1, formatDateZh(state.bday1), pal, colMaxW);
+      drawCell(ctx, leftX, gridTop + rowH * 1.5, l2, `月亮${a1.moonData.name}`, pal, colMaxW);
+      drawCell(ctx, leftX, gridTop + rowH * 2.5, l3, applyPronoun(a1.moonData.need), pal, colMaxW);
+
+      drawCell(ctx, rightX, gridTop + rowH * 0.5, r1, formatDateZh(state.bday2), pal, colMaxW);
+      drawCell(ctx, rightX, gridTop + rowH * 1.5, r2, `月亮${a2.moonData.name}`, pal, colMaxW);
+      drawCell(ctx, rightX, gridTop + rowH * 2.5, r3, applyPronoun(a2.moonData.give), pal, colMaxW);
+
+      // 核心分數區（y: 792 ~ 980）
+      ctx.fillStyle = pal.sub;
+      ctx.font = "700 32px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText("長久指數", W / 2, 792, 600);
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = "900 144px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(`${res.score}%`, W / 2, 926, 700);
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = "600 30px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText("測測你們的結果，別再猜了。", W / 2, 978, 860);
+
+      // 4 大愛情星盤迷你標籤列（y: 1008 ~ 1114，與底部插畫頂端 y=1132 保持安全間距）
+      const pillX = 96;
+      const pillY = 1008;
+      const pillW = W - 192;
+      const pillH = 106;
+      ctx.fillStyle = pal.card;
+      roundRectPath(ctx, pillX, pillY, pillW, pillH, 24);
+      ctx.fill();
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      const youShort = n1 ? n1 : "你";
+      const partnerShort = n2 ? n2 : p;
+      const leftPlanets = `${youShort}：金${a1.venusData.short} · 水${a1.mercuryData.short} · 火${a1.marsData.short}`;
+      const rightPlanets = `${partnerShort}：金${a2.venusData.short} · 水${a2.mercuryData.short} · 火${a2.marsData.short}`;
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = "700 26px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(leftPlanets, 316, pillY + 42, 410);
+      ctx.fillText(rightPlanets, 764, pillY + 42, 410);
+
+      // 膠囊中央小分隔點
+      ctx.fillStyle = pal.sub;
+      ctx.beginPath();
+      ctx.arc(W / 2, pillY + 34, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 膠囊第二行：來電火花指數 + 宿命交點標籤
+      ctx.fillStyle = pal.sub;
+      ctx.font = "700 24px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(`來電火花 ${res.sparkScore}% ｜ ${res.nodeBadge}`, W / 2, pillY + 84, 830);
+
+      // 底部插畫（地面基準線 y=1356，縮放 s=2.02，最高星芒位於 y=1134，與膠囊底邊 y=1114 零重疊）
+      drawBottomScene(ctx, W / 2, 1356, pal, 2.02);
+
+      // 觸發下載
+      const link = document.createElement("a");
+      link.download = `月亮契合度_${res.score}分.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function drawCell(ctx, cx, cy, label, val, pal, maxW = 400) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = pal.sub;
+      ctx.font = "600 28px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(label, cx, cy - 17, maxW);
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = "800 36px 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(val, cx, cy + 31, maxW);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCrescentMoon(ctx, cx, cy, size, fill, stroke, lw) {
+      const s = size / 44;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.moveTo(10, -24);
+      ctx.bezierCurveTo(-12, -22, -24, -6, -21, 12);
+      ctx.bezierCurveTo(-18, 28, -2, 36, 16, 30);
+      ctx.bezierCurveTo(1, 26, -7, 13, -4, -2);
+      ctx.bezierCurveTo(-2, -13, 4, -20, 10, -24);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw / s;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFourPointStar(ctx, cx, cy, rx, ry, fill, stroke, lw) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry);
+      ctx.quadraticCurveTo(cx, cy, cx + rx, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + ry);
+      ctx.quadraticCurveTo(cx, cy, cx - rx, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - ry);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBottomScene(ctx, centerX, groundY, pal, s = 2.02) {
+      ctx.save();
+      ctx.translate(centerX - 170 * s, groundY - 124 * s);
+      ctx.scale(s, s);
+      ctx.strokeStyle = pal.ink;
+      ctx.fillStyle = pal.card;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // 左側新月
+      ctx.beginPath();
+      ctx.moveTo(58, 24);
+      ctx.bezierCurveTo(44, 26, 35, 38, 37, 52);
+      ctx.bezierCurveTo(39, 65, 51, 72, 65, 68);
+      ctx.bezierCurveTo(53, 64, 47, 54, 49, 42);
+      ctx.bezierCurveTo(51, 33, 54, 27, 58, 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 星芒
+      drawFourPointStar(ctx, 104, 26.7, 6.7, 6.7, pal.card, pal.ink, 2.2);
+      drawFourPointStar(ctx, 276, 32, 6, 6, pal.card, pal.ink, 2.2);
+      drawFourPointStar(ctx, 174, 18.2, 4.2, 4.2, pal.card, pal.ink, 2.2);
+
+      // 小圓點
+      ctx.fillStyle = pal.ink;
+      [[80, 44], [136, 34], [248, 18], [296, 54], [28, 76]].forEach(([dx, dy]) => {
+        ctx.beginPath(); ctx.arc(dx, dy, 1.6, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 左小人
+      ctx.fillStyle = pal.card;
+      ctx.beginPath();
+      ctx.moveTo(124, 124);
+      ctx.bezierCurveTo(123, 107, 127, 96, 135, 95);
+      ctx.bezierCurveTo(143, 94, 148, 106, 147, 124);
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(138, 104);
+      ctx.quadraticCurveTo(146, 105, 150, 98);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(135, 76);
+      ctx.rotate(-14 * Math.PI / 180);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16.5, 15.5, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath(); ctx.arc(142, 71, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(142, 78);
+      ctx.quadraticCurveTo(145.5, 79.5, 148, 76);
+      ctx.stroke();
+
+      // 右小人
+      ctx.fillStyle = pal.card;
+      ctx.beginPath();
+      ctx.moveTo(192, 124);
+      ctx.bezierCurveTo(191, 106, 196, 95, 205, 95);
+      ctx.bezierCurveTo(214, 95, 219, 106, 218, 124);
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(214, 101);
+      ctx.quadraticCurveTo(225, 90, 227, 61);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(194, 103);
+      ctx.quadraticCurveTo(188, 109, 188, 115);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(205, 76, 16, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = pal.ink;
+      ctx.beginPath(); ctx.arc(200, 74, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(211, 73, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(203, 80);
+      ctx.quadraticCurveTo(206.5, 82, 209.5, 79.8);
+      ctx.stroke();
+
+      // 地面線
+      ctx.beginPath();
+      ctx.moveTo(98, 124);
+      ctx.quadraticCurveTo(172, 123, 246, 124);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // =========================================================
+    // 7. 事件綁定與初始化
+    // =========================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initTimeSelects();
+
+      // 稱謂切換
+      document.querySelectorAll("[data-pronoun]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-pronoun]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.pronoun = btn.dataset.pronoun;
+          updateLabels();
+          recalculate(false, false);
+        });
+      });
+
+      // 主題底色切換
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-theme-btn]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const t = btn.dataset.themeBtn;
+          state.theme = t;
+          if (t === "cream") {
+            document.documentElement.removeAttribute("data-theme");
+          } else {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+          document.getElementById("meta-theme-color").setAttribute("content", THEMES[t].bg);
+        });
+      });
+
+      // 小名輸入
+      document.getElementById("nick1").addEventListener("input", (e) => {
+        state.nick1 = e.target.value;
+        updateLabels();
+      });
+      document.getElementById("nick2").addEventListener("input", (e) => {
+        state.nick2 = e.target.value;
+        updateLabels();
+      });
+
+      // 生日變更（支援電腦版直接彈出日曆 + 完整四位數年份防呆驗證）
+      ["bday1", "bday2"].forEach((id, idx) => {
+        const inputEl = document.getElementById(id);
+        const openDesktopPicker = () => {
+          if (typeof inputEl.showPicker === "function") {
+            try {
+              inputEl.showPicker();
+            } catch (err) {
+              // 不支援 showPicker 的瀏覽器自動退回原生行為
+            }
+          }
+        };
+        inputEl.addEventListener("click", openDesktopPicker);
+
+        const onDateUpdate = (e) => {
+          const val = e.target.value;
+          if (!isValidBirthDate(val)) return;
+          if (idx === 0) state.bday1 = val;
+          else state.bday2 = val;
+          recalculate(false, false);
+        };
+        inputEl.addEventListener("input", onDateUpdate);
+        inputEl.addEventListener("change", onDateUpdate);
+      });
+
+      // 交界日時間展開與微調
+      document.getElementById("cusp-banner").addEventListener("click", () => {
+        document.getElementById("time-drawer").classList.toggle("open");
+      });
+      ["hour1", "min1", "hour2", "min2"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          state.hour1 = Number(document.getElementById("hour1").value);
+          state.min1 = Number(document.getElementById("min1").value);
+          state.hour2 = Number(document.getElementById("hour2").value);
+          state.min2 = Number(document.getElementById("min2").value);
+          recalculate(false, false);
+        });
+      });
+
+      // 立即測驗按鈕
+      document.getElementById("calc-btn").addEventListener("click", () => {
+        recalculate(true, true);
+      });
+
+      // 儲存結果圖卡按鈕
+      document.getElementById("save-card-btn").addEventListener("click", exportShareCard);
+
+      // 初始計算
+      updateLabels();
+      recalculate(false, false);
+    });
+
+    // Bug Fix 4：註冊 PWA Service Worker 並監聽版本接管熱更新
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
